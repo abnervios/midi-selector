@@ -12,6 +12,7 @@ class MidiRouter:
         self.keyboard_listener = None
         self.virtual_input = None
         self.running = False
+        self.master_output = None
 
         # Teclas/puertos (la primera será la seleccionada por defecto)
         self.teclas_puertos = ['1', '2', '3', '0', 'q']  # '1' es ahora el primer elemento
@@ -28,6 +29,10 @@ class MidiRouter:
                 port_name = f"MIDI-{tecla}"
                 self.output_ports[tecla] = mido.open_output(port_name, virtual=True)
                 print(f"🎚️ Puerto SALIDA '{tecla}': '{port_name}'")
+
+            # Crear salida exclusiva para volumen maestro
+            self.master_output = mido.open_output('MIDI-MASTER', virtual=True)
+            print(f"🎛️ Puerto SALIDA MASTER: 'MIDI-MASTER'")
 
             # Seleccionar automáticamente la tecla '1'
             if '1' in self.output_ports:
@@ -71,14 +76,23 @@ class MidiRouter:
                     break
 
                 # Reenviar solo al puerto activo
-                if self.current_output and msg.type != 'clock':
-                    self.output_ports[self.current_output].send(msg)
+                if not self.current_output or msg.type == 'clock':
+                    continue
 
-                    # Actualizar estado de notas
-                    if msg.type == 'note_on' and msg.velocity > 0:
-                        self.active_notes.add(msg.note)
-                    elif msg.type in ('note_off', 'note_on') and msg.velocity == 0:
-                        self.active_notes.discard(msg.note)
+                # 🎚️ Filtrar CC7 (volumen maestro)
+                if msg.type == 'control_change' and msg.control == 7:
+                    if self.master_output:
+                        self.master_output.send(msg)
+                    continue
+
+                # Enviar lo demas al puerto actual
+                self.output_ports[self.current_output].send(msg)
+
+                # Actualizar estado de notas
+                if msg.type == 'note_on' and msg.velocity > 0:
+                    self.active_notes.add(msg.note)
+                elif msg.type in ('note_off', 'note_on') and msg.velocity == 0:
+                    self.active_notes.discard(msg.note)
 
         except Exception as e:
             print(f"⚠️ Error MIDI: {e}")
