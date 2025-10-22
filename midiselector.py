@@ -13,12 +13,13 @@ class MidiRouter:
         self.virtual_input = None
         self.running = False
         self.master_output = None
+        self.sustain_pressed = False  # ← NUEVO: estado del pedal sustain
 
         # Teclas/puertos (la primera será la seleccionada por defecto)
-        self.teclas_puertos = ['1', '2', '3', '0', 'q']  # '1' es ahora el primer elemento
+        self.teclas_puertos = ['2', '3', '0', 'q'] # Anote sus atajos aquí
 
     def create_virtual_ports(self):
-        """Crea puertos y selecciona '1' por defecto"""
+        """Crea puertos y selecciona el primero por defecto"""
         try:
             # Puerto de entrada
             self.virtual_input = mido.open_input('MIDI-IN', virtual=True)
@@ -34,10 +35,10 @@ class MidiRouter:
             self.master_output = mido.open_output('MIDI-MASTER', virtual=True)
             print(f"🎛️ Puerto SALIDA MASTER: 'MIDI-MASTER'")
 
-            # Seleccionar automáticamente la tecla '1'
-            if '1' in self.output_ports:
-                self.current_output = '1'
-                print(f"\n🔴 Puerto inicial seleccionado: MIDI-1 (Tecla 1)")
+            # Seleccionar automáticamente el primer atajo
+            if self.output_ports:
+                self.current_output = self.teclas_puertos[0]
+                print(f"\n🔴 Puerto inicial seleccionado: MIDI-{self.current_output} (Tecla {self.current_output})")
 
             print("\n🔌 En QjackCtl conecta:")
             print("  MIDI-IN → Tus controladores MIDI")
@@ -65,7 +66,13 @@ class MidiRouter:
             return
 
         print(f"\n🔀 Cambiando a: MIDI-{tecla} (Tecla {tecla})")
-        self.send_all_notes_off()
+
+        # 🎹 MODIFICACIÓN: Solo apagar notas si el sustain NO está presionado
+        if not self.sustain_pressed:
+            self.send_all_notes_off()
+        else:
+            print("🎵 Sustain activo - notas manteniéndose")
+
         self.current_output = tecla
 
     def midi_input_loop(self):
@@ -85,7 +92,17 @@ class MidiRouter:
                         self.master_output.send(msg)
                     continue
 
-                # Enviar lo demas al puerto actual
+                # 🎹 CC64 (pedal sustain) → enviar a todos los puertos excepto el master
+                if msg.type == 'control_change' and msg.control == 64:
+                    # ACTUALIZAR estado del sustain
+                    self.sustain_pressed = (msg.value >= 64)
+                    print(f"🎵 Pedal sustain: {'PRESIONADO' if self.sustain_pressed else 'LIBERADO'}")
+
+                    for port in self.output_ports.values():
+                        port.send(msg)
+                    continue
+
+                # Enviar lo demás al puerto actual
                 self.output_ports[self.current_output].send(msg)
 
                 # Actualizar estado de notas
@@ -110,6 +127,7 @@ class MidiRouter:
         """Inicia el sistema con '1' seleccionado"""
         print("\n🚀 MIDI Router - Listo")
         print("💡 Teclas activas:", " ".join(self.teclas_puertos))
+        print("🎵 Comportamiento sustain: notas NO se cortan al cambiar puerto")
 
         self.create_virtual_ports()
 
@@ -131,7 +149,7 @@ class MidiRouter:
         """Cierra todos los recursos"""
         print("\n🛑 Cerrando router...")
         self.running = False
-        self.send_all_notes_off()
+        self.send_all_notes_off()  # Al apagar, silenciarlo todo
 
         if self.keyboard_listener:
             self.keyboard_listener.stop()
