@@ -1,10 +1,20 @@
-midiselector
+# MidiSelector
 
-Ideado para usar controladores MIDI y múltiples plugins con Carla en Linux. 
+Router MIDI para Linux que permite gestionar múltiples instrumentos virtuales en Carla con cambio rápido entre puertos.
+Generación del código asistido por IA.
 
--Conmutar entre varias salidas presionando una tecla desde el teclado de tu PC, evitando las notas colgadas.
--Función de Sustain en todas las salidas para lograr transiciones más fluidas al conmutar sonidos.
--Control de volumen maestro (CC7) en una salida aparte para no alterar los volúmenes en cada plugin. 
-   Agregar un controlador de ganancia al final para usar con volúmenes ya nivelados.
+## 🎹 Características Principales
 
-Corra este script en paralelo con Carla o JACK Audio Connection Kit.
+- **Conmutación rápida**: Cambia entre salidas MIDI con teclas del PC
+- **Sustain global**: Pedal de sustain aplicado a todos los puertos para transiciones fluidas
+- **Volumen maestro separado**: Control de volumen (CC7) en salida independiente
+- **Sin notas colgadas**: Gestión automática de note-off al cambiar de puerto
+
+## 🚀 Uso Rápido
+
+```bash
+# Instalar dependencias
+pip install mido pynput
+
+# Ejecutar
+python midiselector.py
