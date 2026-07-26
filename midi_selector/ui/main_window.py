@@ -1,5 +1,8 @@
+import os
 import tkinter as tk
+import webbrowser
 from tkinter import ttk, messagebox
+from PIL import Image, ImageTk
 
 from midi_selector.core.shortcut import Shortcut, OutputSlot
 from midi_selector.core.cc_route import CCRoute
@@ -257,6 +260,13 @@ class MainWindow:
             name = name_var.get().strip()
             if not name:
                 return
+            if name.lower() == "default":
+                messagebox.showerror("Error", "No se puede guardar sobre el preset 'default'.")
+                return
+            if name in preset_mod.list_presets():
+                if not messagebox.askyesno("Sobrescribir",
+                                           f"Ya hay un preset con el nombre '{name}'.\n¿Deseas sobreescribir?"):
+                    return
             path = preset_mod.save_preset(name, self.router)
             dialog.destroy()
             messagebox.showinfo("Guardado", f"Preset guardado:\n{path}")
@@ -308,6 +318,17 @@ class MainWindow:
 
     # -- About --
 
+    def _open_url(self, url):
+        self.root.iconify()
+        webbrowser.open(url)
+
+    def _make_link(self, parent, text, url, row, col):
+        link = tk.Label(parent, text=text, fg="#0078D7", cursor="hand2",
+                        font=("", 9, "underline"))
+        link.grid(row=row, column=col, sticky='w', padx=(0, 12))
+        link.bind("<Button-1>", lambda e: self._open_url(url))
+        return link
+
     def _about(self):
         dialog = tk.Toplevel(self.root)
         dialog.title("Acerca de MIDI Selector")
@@ -318,31 +339,76 @@ class MainWindow:
         frame.pack()
 
         ttk.Label(frame, text="MIDI Selector",
-                  font=("", 12, "bold")).pack(pady=(0, 8))
+                  font=("", 12, "bold")).pack(pady=(0, 4))
+        ttk.Label(frame,
+                  text="Enrutamiento MIDI multicanal para músicos en vivo",
+                  font=("", 9)).pack(pady=(0, 10))
 
-        text = (
-            "Aplicación para enrutamiento MIDI multicanal\n"
-            "pensada para músicos en vivo.\n"
-            "\n"
-            "Permite conectar un teclado controlador (o varios)\n"
-            "y dividir su señal MIDI entre distintos plugins o\n"
-            "instrumentos, ya sea por rangos de notas (splits),\n"
-            "por superposición de sonidos (capas), o simplemente\n"
-            "conmutando entre configuraciones al instante con\n"
-            "atajos de teclado.\n"
-            "\n"
-            "También permite reasignar controles (CC) y guardar/\n"
-            "recuperar configuraciones completas en presets.\n"
-            "\n"
-            "Licencia: GPL v3\n"
-            "\n"
-            "Contacto:\n"
-            "  Email: abnervioso@gmail.com\n"
-            "  Instagram: @abnerdiazteclas\n"
-            "  Discord: abnervios"
-        )
-        ttk.Label(frame, text=text, justify='left').pack(pady=(0, 12))
-        ttk.Button(frame, text="Cerrar", command=dialog.destroy).pack()
+        sep1 = ttk.Separator(frame, orient='horizontal')
+        sep1.pack(fill='x', pady=4)
+
+        ttk.Label(frame, text="Contacto",
+                  font=("", 9, "bold")).pack(anchor='w', pady=(6, 2))
+
+        c_frame = ttk.Frame(frame)
+        c_frame.pack(fill='x', pady=(0, 6))
+        ttk.Label(c_frame, text="Email:", font=("", 9)).grid(row=0, column=0, sticky='e', padx=(0, 4))
+        self._make_link(c_frame, "abnervioso@gmail.com",
+                        "mailto:abnervioso@gmail.com", 0, 1)
+        ttk.Label(c_frame, text="Instagram:", font=("", 9)).grid(row=1, column=0, sticky='e', padx=(0, 4))
+        self._make_link(c_frame, "@abnerdiazteclas",
+                        "https://www.instagram.com/abnerdiazteclas", 1, 1)
+        ttk.Label(c_frame, text="Discord:", font=("", 9)).grid(row=2, column=0, sticky='e', padx=(0, 4))
+        ttk.Label(c_frame, text="abnervios", font=("", 9)).grid(row=2, column=1, sticky='w')
+
+        sep2 = ttk.Separator(frame, orient='horizontal')
+        sep2.pack(fill='x', pady=6)
+
+        ttk.Label(frame, text="Los Cumbianchela",
+                  font=("", 9, "bold")).pack(anchor='w', pady=(0, 4))
+
+        logo_frame = ttk.Frame(frame)
+        logo_frame.pack(fill='x', pady=(0, 4))
+        logo_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "cumbia.png")
+        if os.path.exists(logo_path):
+            img = Image.open(logo_path)
+            img.thumbnail((80, 80), Image.LANCZOS)
+            logo_img = ImageTk.PhotoImage(img)
+            logo_label = ttk.Label(logo_frame, image=logo_img)
+            logo_label.image = logo_img
+            logo_label.pack(side='left', padx=(0, 12))
+
+        links_frame = ttk.Frame(logo_frame)
+        links_frame.pack(side='left', fill='x')
+        ttk.Label(links_frame, text="🎵 Puro ritmo curicano pal Mundo!",
+                  font=("", 9, "italic")).pack(anchor='w', pady=(0, 4))
+        lf2 = ttk.Frame(links_frame)
+        lf2.pack(anchor='w')
+        self._make_link(lf2, "YouTube",
+                        "https://www.youtube.com/@loscumbianchela.oficial7548", 0, 0)
+        self._make_link(lf2, "Spotify",
+                        "https://open.spotify.com/intl-es/artist/6kS9KE8BkKWtu4hkpnxIJ1", 0, 1)
+        self._make_link(lf2, "Instagram",
+                        "https://www.instagram.com/loscumbianchela/", 0, 2)
+
+        sep3 = ttk.Separator(frame, orient='horizontal')
+        sep3.pack(fill='x', pady=6)
+
+        bottom = ttk.Frame(frame)
+        bottom.pack(fill='x')
+        ttk.Label(bottom, text="Licencia: GPL v3",
+                  font=("", 8), foreground="gray").pack(side='left')
+        gh_frame = ttk.Frame(bottom)
+        gh_frame.pack(side='right')
+        ttk.Label(gh_frame, text="Código: ", font=("", 8),
+                  foreground="gray").pack(side='left')
+        gh_link = tk.Label(gh_frame, text="github.com/abnervios/midi-selector",
+                           fg="#0078D7", cursor="hand2", font=("", 8, "underline"))
+        gh_link.pack(side='left')
+        gh_link.bind("<Button-1>", lambda e: self._open_url(
+            "https://github.com/abnervios/midi-selector"))
+
+        ttk.Button(frame, text="Cerrar", command=dialog.destroy).pack(pady=(8, 0))
 
     # -- Cleanup --
 

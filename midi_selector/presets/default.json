@@ -1,18 +1,45 @@
 {
   "version": 1,
   "input_ports": [
-    {"name": "MIDI-input"}
+    {
+      "name": "MIDI-input"
+    }
   ],
   "cc_routes": [
-    {"cc_number": 7, "port_name": "MASTER", "label": "Volumen", "input_name": ""}
+    {
+      "cc_number": 7,
+      "port_name": "MASTER",
+      "label": "Volumen",
+      "input_name": ""
+    }
   ],
   "shortcuts": [
     {
       "key": "1",
-      "label": "1",
+      "label": "piano",
       "outputs": [
-        {"name": "OUT-A", "input_name": "MIDI-input", "note_low": 0, "note_high": 127, "transpose": 0, "active": true},
-        {"name": "OUT-B", "input_name": "MIDI-input", "note_low": 0, "note_high": 127, "transpose": 0, "active": true}
+        {
+          "name": "piano",
+          "input_name": "MIDI-input",
+          "note_low": 0,
+          "note_high": 127,
+          "transpose": 0,
+          "active": true
+        }
+      ]
+    },
+    {
+      "key": "q",
+      "label": "epiano",
+      "outputs": [
+        {
+          "name": "epiano",
+          "input_name": "MIDI-input",
+          "note_low": 0,
+          "note_high": 127,
+          "transpose": 0,
+          "active": true
+        }
       ]
     }
   ]
