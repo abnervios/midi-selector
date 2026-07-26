@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "input_ports": [
+    {"name": "MIDI-input"}
+  ],
+  "cc_routes": [
+    {"cc_number": 7, "port_name": "MASTER", "label": "Volumen", "input_name": ""}
+  ],
+  "shortcuts": [
+    {"key": "1", "label": "1", "outputs": [{"name": "1", "input_name": "MIDI-input", "note_low": 0, "note_high": 127, "transpose": 0, "active": true}]},
+    {"key": "q", "label": "q", "outputs": [{"name": "q", "input_name": "MIDI-input", "note_low": 0, "note_high": 127, "transpose": 0, "active": true}]},
+    {"key": "2", "label": "2", "outputs": [{"name": "2", "input_name": "MIDI-input", "note_low": 0, "note_high": 127, "transpose": 0, "active": true}]},
+    {"key": "w", "label": "w", "outputs": [{"name": "w", "input_name": "MIDI-input", "note_low": 0, "note_high": 127, "transpose": 0, "active": true}]},
+    {"key": "3", "label": "3", "outputs": [{"name": "3", "input_name": "MIDI-input", "note_low": 0, "note_high": 127, "transpose": 0, "active": true}]},
+    {"key": "e", "label": "e", "outputs": [{"name": "e", "input_name": "MIDI-input", "note_low": 0, "note_high": 127, "transpose": 0, "active": true}]},
+    {"key": "4", "label": "4", "outputs": [{"name": "4", "input_name": "MIDI-input", "note_low": 0, "note_high": 127, "transpose": 0, "active": true}]},
+    {"key": "r", "label": "r", "outputs": [{"name": "r", "input_name": "MIDI-input", "note_low": 0, "note_high": 127, "transpose": 0, "active": true}]}
+  ]
+}
